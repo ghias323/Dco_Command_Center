@@ -1310,6 +1310,13 @@
             </div>
             <span id="badgeDocuments" class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/25 text-orange-200 border border-orange-400/25">—</span>
           </button>
+          <button onclick="switchTab('recommendations')" data-tab="recommendations" class="sidebar-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5" title="Recommendation Letters Library">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-violet-500/20 border border-violet-400/25 text-violet-300 flex items-center justify-center shrink-0"><i data-lucide="file-badge" class="w-4 h-4"></i></span>
+              <span class="sidebar-label truncate">Recommendation Letters</span>
+            </div>
+            <span id="badgeRecommendations" class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/25 text-violet-200 border border-violet-400/25">0</span>
+          </button>
 
         </nav>
       </div>
@@ -1914,6 +1921,7 @@
             <span class="inline-flex items-center gap-1.5 text-violet-800"><span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>Upcoming</span>
             <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Recent / completed</span>
           </div>
+          <div id="calendarStatusSummary" class="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-extrabold" aria-live="polite"></div>
           <div id="calendarTimeline" class="mt-5 relative border-l-2 border-slate-200 ml-3 space-y-5"></div>
         </div>
       </section>
@@ -2810,6 +2818,7 @@
                   <option value="Policies & Notifications">Policies &amp; Notifications</option>
                   <option value="Reports">Reports</option>
                   <option value="Forms">Forms</option>
+                  <option value="Recommendation Letters">Recommendation Letters</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -2847,6 +2856,35 @@
               </table>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ==================== RECOMMENDATION LETTERS LIBRARY ==================== -->
+      <section id="tab-recommendations" class="tab-panel hidden space-y-6">
+        <div class="rounded-3xl bg-gradient-to-r from-violet-950 via-indigo-950 to-blue-950 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-violet-400/15 blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-[.2em] text-violet-300 font-extrabold">Faculty document collection</p>
+              <h2 class="text-2xl sm:text-3xl font-black mt-1">Recommendation Letters</h2>
+              <p class="text-sm text-indigo-100 mt-2 max-w-2xl">All files uploaded under the “Recommendation Letters” category in Documents &amp; Files appear here automatically.</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 px-5 py-3 min-w-[120px]">
+              <div id="recommendationLetterCount" class="text-3xl font-black">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-violet-200 font-bold">Letters available</div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div><h3 class="font-extrabold text-slate-900">Recommendation Letter Library</h3><p class="text-xs text-slate-500 mt-1">View a document in the dashboard or download a copy.</p></div>
+            <div class="flex gap-2">
+              <button type="button" onclick="switchTab('documents')" class="px-3 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold">Upload / Manage Files</button>
+              <button type="button" onclick="loadDocuments(true)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 inline"></i> Refresh</button>
+            </div>
+          </div>
+          <div id="recommendationLettersStatus" class="text-xs text-slate-500" aria-live="polite">Loading recommendation letters from the shared repository…</div>
+          <div id="recommendationLettersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
@@ -2911,7 +2949,7 @@
       <div class="p-5 sm:p-6 space-y-4">
         <div class="rounded-2xl border border-blue-100 bg-blue-50 p-3 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-white text-blue-700 flex items-center justify-center"><i data-lucide="file-up" class="w-5 h-5"></i></div><div class="min-w-0"><div id="documentUploadSelectedName" class="text-sm font-bold text-slate-800 break-all">No file selected</div><div id="documentUploadSelectedSize" class="text-xs text-slate-500 mt-0.5"></div></div></div>
         <div><label for="documentUploadTitle" class="block text-xs font-bold text-slate-700 mb-1.5">Document title <span class="text-rose-500">*</span></label><input id="documentUploadTitle" maxlength="120" type="text" placeholder="e.g. Fall 2026 Examination Schedule" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-blue-500"></div>
-        <div><label for="documentUploadCategory" class="block text-xs font-bold text-slate-700 mb-1.5">Category</label><select id="documentUploadCategory" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-blue-500"><option value="General">General</option><option>Academic</option><option>Examinations</option><option>Timetable</option><option>Faculty</option><option>Students</option><option>Meetings & Minutes</option><option>Policies & Notifications</option><option>Reports</option><option>Forms</option><option>Other</option></select></div>
+        <div><label for="documentUploadCategory" class="block text-xs font-bold text-slate-700 mb-1.5">Category</label><select id="documentUploadCategory" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-blue-500"><option value="General">General</option><option>Academic</option><option>Examinations</option><option>Timetable</option><option>Faculty</option><option>Students</option><option>Meetings & Minutes</option><option>Policies & Notifications</option><option>Reports</option><option>Forms</option><option value="Recommendation Letters">Recommendation Letters</option><option>Other</option></select></div>
         <div><label for="documentUploadDescription" class="block text-xs font-bold text-slate-700 mb-1.5">Purpose of upload <span class="text-rose-500">*</span></label><textarea id="documentUploadDescription" rows="3" maxlength="1000" placeholder="Explain why this document is being uploaded and how it should be used…" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm resize-y focus:outline-none focus:border-blue-500"></textarea><div class="text-[10px] text-slate-400 text-right mt-1">Required · Maximum 1,000 characters</div></div>
         <div id="documentUploadDialogError" class="hidden rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2.5 text-xs font-semibold"></div>
         <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1"><button type="button" onclick="closeDocumentUploadDialog()" class="px-4 py-3 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold hover:bg-slate-50">Cancel</button><button id="documentUploadSubmitBtn" type="button" onclick="uploadDepartmentDocument()" class="px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2"><i data-lucide="cloud-upload" class="w-4 h-4"></i> Upload document</button></div>
@@ -14932,7 +14970,8 @@ function getMilestoneDateBounds(dateText) {
   }
 
   const explicitYear = [...matches].reverse().find(m => m[3])?.[3];
-  const year = Number(explicitYear || new Date().getFullYear());
+  // FA26 calendar entries without an explicit year belong to Fall 2026.
+  const year = Number(explicitYear || 2026);
   const toDate = (m, fallbackYear) => {
     const month = monthNames.split(" ").findIndex(x => x.toLowerCase() === m[1].toLowerCase());
     return new Date(fallbackYear, month, Number(m[2]));
@@ -14947,7 +14986,7 @@ function getMilestoneDateBounds(dateText) {
 
 function getMilestoneStatus(dateText) {
   const bounds = getMilestoneDateBounds(dateText);
-  if (!bounds) return "UPCOMING";
+  if (!bounds) return "UPCOMING"; // Undated/TBA items remain unclassified as upcoming.
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   if (today >= bounds.start && today <= bounds.end) return "ACTIVE";
@@ -14956,10 +14995,14 @@ function getMilestoneStatus(dateText) {
 
 function renderCalendar() {
   const badge = document.getElementById("calendarSyncBadge");
-  if (badge) badge.textContent = `${state.calendar.length} Milestones Loaded`;
+  const todayLabel = new Intl.DateTimeFormat("en-PK", { day: "numeric", month: "short", year: "numeric" }).format(new Date());
+  const classified = state.calendar.map(item => ({ ...item, status: getMilestoneStatus(item.dateText) }));
+  const counts = classified.reduce((acc, item) => { acc[item.status] = (acc[item.status] || 0) + 1; return acc; }, {});
+  if (badge) badge.textContent = `${state.calendar.length} FA26 Milestones · Updated ${todayLabel}`;
+  const summary = document.getElementById("calendarStatusSummary");
+  if (summary) summary.innerHTML = `<span class="text-slate-500">${state.calendar.length} activities</span><span class="text-slate-500">·</span><span class="text-amber-700">${counts.ACTIVE || 0} current</span><span class="text-slate-500">·</span><span class="text-violet-700">${counts.UPCOMING || 0} upcoming</span><span class="text-slate-500">·</span><span class="text-slate-600">${counts.COMPLETED || 0} completed</span>`;
 
-  const items = state.calendar
-    .map(item => ({ ...item, status: getMilestoneStatus(item.dateText) }))
+  const items = classified
     .filter(item => state.calendarFilter === "ALL" || item.status === state.calendarFilter);
 
   document.getElementById("calendarTimeline").innerHTML = items.map(item => {
@@ -15854,6 +15897,7 @@ const TAB_TITLES = {
   classgroups: "Classes Groups",
   attendance: "Class Attendance",
   documents: "Documents & Files",
+  recommendations: "Recommendation Letters",
   notifications: "Faculty & Student Notifications",
   subadmins: "Sub-Admin Access & Role Control",
   adminnotices: "Admin Announcements",
@@ -15895,8 +15939,9 @@ function switchTab(tabName) {
   if (tabName === "classgroups") {
     refreshClassGroupsView();
   }
-  if (tabName === "documents") {
+  if (tabName === "documents" || tabName === "recommendations") {
     loadDocuments(false);
+    if (tabName === "recommendations") renderRecommendationLetters();
   }
 
   if (tabName === "students" && !studentsRows.length) {
@@ -16854,6 +16899,7 @@ const ALL_MODULE_LABELS = {
   students: "All Students SP21 to FA26",
   classgroups: "Class Groups",
   documents: "Documents & Files",
+  recommendations: "Recommendation Letters",
   sync_settings: "Sheet Sync Config"
 };
 
@@ -19451,6 +19497,17 @@ refreshAllUI();
 setStudentsData(EMBEDDED_STUDENT_ROWS);
 tickTimetableRadar();
 setInterval(tickTimetableRadar, 1000);
+// Re-evaluate FA26 activity states automatically each day (and on tab return).
+let calendarStatusRefreshTimer = null;
+function refreshCalendarStatusDaily() {
+  renderCalendar();
+  if (calendarStatusRefreshTimer) clearTimeout(calendarStatusRefreshTimer);
+  const now = new Date();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+  calendarStatusRefreshTimer = setTimeout(refreshCalendarStatusDaily, Math.max(1000, nextMidnight - now));
+}
+refreshCalendarStatusDaily();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderCalendar(); });
 clearLoginFields();
 applyAdminSessionUI(null);
 supabaseClient.auth.onAuthStateChange((event) => {
@@ -19632,12 +19689,23 @@ function documentEscape(value) {
 
 function getDocumentMeta(f) {
   const m = f?.metadata || {};
-  const nested = m.metadata || m.userMetadata || m.user_metadata || {};
+  // Supabase Storage versions may expose custom metadata at different levels.
+  const metadataSources = [m, m.metadata, m.userMetadata, m.user_metadata, f?.userMetadata, f?.user_metadata].filter(Boolean);
+  const readMeta = key => {
+    for (const source of metadataSources) {
+      if (source && typeof source === "object" && source[key] != null && source[key] !== "") return source[key];
+    }
+    return "";
+  };
   const extMatch = (f?.name || "").match(/\.([^.]+)$/);
   const ext = extMatch ? extMatch[1].toUpperCase() : "FILE";
-  const title = nested.title || m.title || (f?.name || "").replace(/^\d+_/, "").replace(/\.[^.]+$/, "");
-  const purpose = nested.purpose || m.purpose || nested.description || m.description || "";
-  const category = nested.category || m.category || "General";
+  const storedName = (f?.name || "").replace(/^\d+_/, "");
+  const recommendationPrefix = /^recommendation-letters__?/i;
+  const hasRecommendationPrefix = recommendationPrefix.test(storedName);
+  const cleanStoredName = storedName.replace(recommendationPrefix, "");
+  const title = readMeta("title") || cleanStoredName.replace(/\.[^.]+$/, "");
+  const purpose = readMeta("purpose") || readMeta("description") || "";
+  const category = readMeta("category") || (hasRecommendationPrefix ? "Recommendation Letters" : "General");
 
   let typeGroup = "OTHER";
   let badgeClass = "bg-slate-100 text-slate-700 border-slate-200";
@@ -19672,6 +19740,40 @@ function getDocumentMeta(f) {
   }
 
   return { ext, title, purpose, category, typeGroup, badgeClass, iconBg, icon };
+}
+
+function renderRecommendationLetters() {
+  const container = document.getElementById("recommendationLettersList");
+  if (!container) return;
+  const letters = departmentDocuments.filter(f => {
+    const category = String(getDocumentMeta(f).category || "").trim().toLowerCase().replace(/\s+/g, " ");
+    return category === "recommendation letter" || category === "recommendation letters" || /^recommendation-letters__?/i.test(f.name || "");
+  });
+  const count = document.getElementById("recommendationLetterCount");
+  const badge = document.getElementById("badgeRecommendations");
+  if (count) count.textContent = String(letters.length);
+  if (badge) badge.textContent = String(letters.length);
+  const status = document.getElementById("recommendationLettersStatus");
+  if (!letters.length) {
+    container.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 p-8 text-center"><div class="w-12 h-12 mx-auto rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center"><i data-lucide="file-badge" class="w-6 h-6"></i></div><p class="mt-3 text-sm font-bold text-slate-700">No recommendation letters found</p><p class="mt-1 text-xs text-slate-500">Upload a file in Documents &amp; Files and select “Recommendation Letters” as its category.</p></div>';
+    if (status) status.textContent = "0 recommendation letter(s) available.";
+  } else {
+    container.innerHTML = letters.map(f => {
+      const meta = getDocumentMeta(f);
+      const date = f.created_at ? new Date(f.created_at).toLocaleDateString(undefined, {year:"numeric",month:"short",day:"numeric"}) : "Date not available";
+      const encoded = encodeURIComponent(f.name);
+      return `<article class="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm hover:shadow-md hover:border-violet-300 transition flex flex-col justify-between gap-4">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-11 h-11 shrink-0 rounded-xl ${meta.iconBg} flex items-center justify-center"><i data-lucide="${meta.icon}" class="w-5 h-5"></i></div>
+          <div class="min-w-0 flex-1"><h4 class="text-sm font-extrabold text-slate-900 break-words">${documentEscape(meta.title)}</h4><p class="text-[11px] text-slate-500 mt-1 break-all">${documentEscape((f.name || "").replace(/^recommendation-letters__?/i, ""))}</p><div class="flex flex-wrap gap-2 mt-2"><span class="rounded-full bg-violet-50 text-violet-700 border border-violet-100 px-2 py-1 text-[10px] font-bold">${documentEscape(meta.ext)}</span><span class="text-[10px] text-slate-400 py-1">${documentEscape(date)}</span></div></div>
+        </div>
+        ${meta.purpose ? `<p class="text-xs text-slate-600 leading-relaxed">${documentEscape(meta.purpose)}</p>` : ""}
+        <div class="flex flex-wrap gap-2"><button type="button" onclick="viewDepartmentDocument('${encoded}')" class="flex-1 min-w-[110px] rounded-xl bg-violet-700 hover:bg-violet-800 text-white px-3 py-2.5 text-xs font-bold inline-flex items-center justify-center gap-2"><i data-lucide="eye" class="w-4 h-4"></i> View</button><button type="button" onclick="downloadDepartmentDocument('${encoded}')" class="flex-1 min-w-[110px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-3 py-2.5 text-xs font-bold inline-flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Download</button></div>
+      </article>`;
+    }).join("");
+    if (status) status.textContent = `${letters.length} recommendation letter(s) available.`;
+  }
+  if (window.lucide) lucide.createIcons();
 }
 
 function setDocumentsViewMode(mode) {
@@ -19712,6 +19814,7 @@ async function loadDocuments(showFeedback = false) {
     if (error) throw error;
     departmentDocuments = (data || []).filter(f => f && f.name && f.name !== ".emptyFolderPlaceholder");
     renderDocumentsList();
+    renderRecommendationLetters();
     if (showFeedback) showToast(`Loaded ${departmentDocuments.length} file(s).`);
   } catch (error) {
     console.error("Documents list error:", error);
@@ -19766,6 +19869,7 @@ function renderDocumentsList() {
     gridContainer.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-200 p-10 text-center text-xs text-slate-400">${emptyMsg}</div>`;
     body.innerHTML = `<tr><td colspan="4" class="px-3 py-8 text-center text-slate-400">${emptyMsg}</td></tr>`;
     setDocumentsStatus("0 file(s) shown");
+    renderRecommendationLetters();
     return;
   }
 
@@ -19865,6 +19969,7 @@ function renderDocumentsList() {
 
   if (window.lucide) lucide.createIcons();
   setDocumentsStatus(`${rows.length} file(s) shown`);
+  renderRecommendationLetters();
 }
 
 let pendingDepartmentDocumentFile = null;
@@ -19926,7 +20031,11 @@ async function uploadDepartmentDocument() {
     .trim()
     .replace(/[. ]+$/g, "")
     .slice(0, 110) || "Department Document";
-  const baseObjectName = `${safeTitle}${extension}`;
+  // Encode this category in the object key as a reliable fallback because
+  // Storage list() does not consistently return custom upload metadata.
+  const isRecommendationLetter = /^recommendation letters?$/i.test(String(category || "").trim());
+  const objectPrefix = isRecommendationLetter ? "recommendation-letters__" : "";
+  const baseObjectName = `${objectPrefix}${safeTitle}${extension}`;
   const status = document.getElementById("documentsUploadStatus");
   const btn = document.getElementById("documentUploadSubmitBtn");
   btn.disabled = true; btn.classList.add("opacity-60", "cursor-wait");
@@ -19940,7 +20049,8 @@ async function uploadDepartmentDocument() {
     let uploadError = null;
     for (let attempt = 0; attempt < 20; attempt++) {
       const suffix = attempt === 0 ? "" : ` (${attempt + 1})`;
-      const candidate = `${safeTitle.slice(0, Math.max(1, 110 - suffix.length))}${suffix}${extension}`;
+      const prefixLength = objectPrefix.length;
+      const candidate = `${objectPrefix}${safeTitle.slice(0, Math.max(1, 110 - prefixLength - suffix.length))}${suffix}${extension}`;
       const result = await supabaseClient.storage.from(DOCUMENTS_BUCKET).upload(candidate, file, {
         cacheControl: "3600",
         upsert: false,
