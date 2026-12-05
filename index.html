@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"> 
+<html lang="en">
   
 <head>
   <meta charset="UTF-8" />
@@ -1206,6 +1206,11 @@
             <span id="badgeAllied" class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/25 text-purple-200 border border-purple-400/25">50</span>
           </button>
 
+          <button onclick="switchTab('hybrid')" data-tab="hybrid" class="sidebar-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5" title="Hybrid Subject Assignments">
+            <div class="flex items-center gap-3 min-w-0"><span class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/25 text-cyan-300 flex items-center justify-center shrink-0"><i data-lucide="monitor-play" class="w-4 h-4"></i></span><span class="sidebar-label truncate">Hybrid Subjects</span></div>
+            <span id="badgeHybrid" class="sidebar-badge px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/25">—</span>
+          </button>
+
           <button onclick="switchTab('advisors')" data-tab="advisors" class="sidebar-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5" title="Batch Advisors (CS & SE)">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/25 text-emerald-300 flex items-center justify-center shrink-0">
@@ -1737,6 +1742,12 @@
           </div>
         </div>
         <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="alliedCategoryFilters">
+            <button onclick="setAlliedCategoryFilter('all')" id="alliedCategoryAll" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">All</button>
+            <button onclick="setAlliedCategoryFilter('Allied')" id="alliedCategoryAllied" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Allied</button>
+            <button onclick="setAlliedCategoryFilter('Visiting Faculty')" id="alliedCategoryVisiting" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Visiting</button>
+            <button onclick="setAlliedCategoryFilter('Other')" id="alliedCategoryOther" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Timetable-only</button>
+          </div>
           <div class="flex flex-wrap items-center gap-2" id="alliedStatusFilters">
             <button onclick="setAlliedStatusFilter('all')" id="alliedFilterAll" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">All Faculty</button>
             <button onclick="setAlliedStatusFilter('teaching')" id="alliedFilterTeaching" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Currently Teaching</button>
@@ -1755,6 +1766,24 @@
           <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th class="p-3">Faculty Name</th><th class="p-3">Category</th><th class="p-3">Status</th><th class="p-3">Department</th><th class="p-3">Timetable Entries</th><th class="p-3">Dossier</th></tr></thead><tbody id="alliedRosterTableBody" class="divide-y divide-slate-100 text-xs"></tbody></table></div>
         </div>
         <p id="alliedAuditNote" class="text-[11px] text-slate-500"></p>
+      </section>
+
+      <!-- ==================== HYBRID SUBJECT ASSIGNMENTS ==================== -->
+      <section id="tab-hybrid" class="tab-panel hidden space-y-5">
+        <div class="rounded-3xl bg-gradient-to-r from-slate-950 via-cyan-950 to-blue-950 p-6 sm:p-7 text-white shadow-xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-200">FA26 • All Time Table</span>
+          <h2 class="mt-3 text-2xl sm:text-3xl font-black">Hybrid Subject Assignments</h2>
+          <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">See which instructor has been assigned each hybrid subject and the relevant class/section, day, time and room. Data is read from the All Time Table sheet.</p>
+          <div id="hybridStats" class="mt-5 grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap gap-3 items-center">
+          <input id="hybridSearch" oninput="renderHybridAssignments()" type="search" placeholder="Search subject, instructor, course or section…" class="text-xs rounded-xl border border-slate-200 px-3.5 py-2.5 bg-slate-50 flex-1 min-w-[220px]">
+          <select id="hybridProgramFilter" onchange="renderHybridAssignments()" class="text-xs rounded-xl border border-slate-200 px-3 py-2.5 bg-white"><option value="ALL">All Programs</option><option value="BCS">BSCS</option><option value="BSE">BSSE</option></select>
+          <select id="hybridInstructorFilter" onchange="renderHybridAssignments()" class="text-xs rounded-xl border border-slate-200 px-3 py-2.5 bg-white"><option value="ALL">All Instructors</option></select>
+          <button onclick="exportHybridAssignmentsCsv()" class="inline-flex items-center gap-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white px-4 py-2.5 text-xs font-bold"><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse min-w-[900px]"><thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500"><tr><th class="p-3">Course</th><th class="p-3">Hybrid Subject</th><th class="p-3">Assigned Instructor</th><th class="p-3">Session / Section</th><th class="p-3">Day</th><th class="p-3">Time</th><th class="p-3">Room</th></tr></thead><tbody id="hybridAssignmentsBody" class="divide-y divide-slate-100 text-xs"></tbody></table></div></div>
+        <p id="hybridAssignmentNote" class="text-[11px] text-slate-500"></p>
       </section>
 
       <!-- ==================== TAB 4: BATCH ADVISORS ==================== -->
@@ -13181,6 +13210,7 @@ function parseAllSheets(rawSheets) {
     a.room.localeCompare(b.room)
   );
   state.allTimetable = parsedAllTt;
+  if (document.getElementById("tab-hybrid") && state.activeTab === "hybrid") renderHybridAssignments();
   // Refresh the attendance instructor choices whenever All Time Table is reloaded.
   const attendanceFrame = document.getElementById("attendanceModuleFrame");
   if (attendanceFrame && attendanceFrame.contentWindow && typeof attendanceFrame.contentWindow.setInstructorTimetable === "function") {
@@ -13231,7 +13261,7 @@ function normalizePersonName(str) {
   if (!str) return "";
   return str
     .toLowerCase()
-    .replace(/^(cs|se|ee|mt|ce|cve|me|hum|ms|ba|ph|bio)\s+/i, "")
+    .replace(/^(?:cs|se|ee|mt|ce|cve|me|hum|ms|ba|ph|bio)\s*\.?\s+/i, "")
     .replace(/\b(prof|dr|mr|ms|mrs|miss|engr|syed|syeda|syda)\b\.?/g, " ")
     .replace(/[^a-z\s]/g, " ")
     .replace(/\s+/g, " ")
@@ -13281,6 +13311,34 @@ function isSamePerson(nameA, nameB) {
   if (sa2 === sb2 && sa2.length >= 5) return true;
   if (sa2.length >= 7 && sb2.length >= 7 && (sa2.startsWith(sb2) || sb2.startsWith(sa2))) return true;
   return false;
+}
+
+// Match faculty names robustly against timetable cells, including honorifics,
+// punctuation, abbreviated names, and cells containing multiple instructors.
+function isTimetableInstructorMatch(instructorCell, facultyName) {
+  const raw = String(instructorCell || "").trim();
+  const target = String(facultyName || "").trim();
+  if (!raw || !target) return false;
+  const candidates = raw.split(/\s*(?:\n|\+|\||;|,|\/|&|\band\b)\s*/i).filter(Boolean);
+  const targetNorm = normalizePersonName(target);
+  const targetSimple = simplifyPersonName(target);
+  const matchesOne = candidate => {
+    if (isSamePerson(candidate, target)) return true;
+    const candidateNorm = normalizePersonName(candidate);
+    const candidateSimple = simplifyPersonName(candidate);
+    if (candidateNorm && targetNorm && (candidateNorm.includes(targetNorm) || targetNorm.includes(candidateNorm))) return Math.min(candidateNorm.length, targetNorm.length) >= 6;
+    if (candidateSimple && targetSimple && (candidateSimple.includes(targetSimple) || targetSimple.includes(candidateSimple))) return Math.min(candidateSimple.length, targetSimple.length) >= 6;
+    const a = targetSimple.split(/\s+/).filter(Boolean);
+    const b = candidateSimple.split(/\s+/).filter(Boolean);
+    // Permit omitted middle names, but require every meaningful target token.
+    const meaningful = a.filter(x => !["muhammad", "hafiz", "syed", "syeda"].includes(x));
+    if (meaningful.length >= 2 && meaningful.every(x => b.includes(x))) return true;
+    return meaningful.length === 1 && meaningful[0].length >= 6 && b.includes(meaningful[0]);
+  };
+  return matchesOne(raw) || candidates.some(matchesOne);
+}
+function getFacultyTimetableEntries(facultyName) {
+  return (state.allTimetable || []).filter(t => isTimetableInstructorMatch(t.instructor, facultyName));
 }
 
 function getMonogram(name) {
@@ -13347,8 +13405,9 @@ function openFacultyDossier(rawName, fallbackEmail = "", fallbackDept = "") {
   if (!rawName || rawName === "—" || rawName === "CUI Islamabad") return;
 
   let core = state.faculty.find(f => isSamePerson(f.name, rawName));
-  let allied = !core ? state.allied.find(a => isSamePerson(a.name, rawName) || isSamePerson(a.rawName, rawName)) : null;
-  let visiting = (!core && !allied) ? state.visiting.find(v => isSamePerson(v.name, rawName)) : null;
+  // Prefer the Visiting directory when a person appears in both source lists.
+  let visiting = !core ? state.visiting.find(v => isSamePerson(v.name, rawName)) : null;
+  let allied = (!core && !visiting) ? state.allied.find(a => isSamePerson(a.name, rawName) || isSamePerson(a.rawName, rawName)) : null;
 
   const displayName = core ? core.name : (allied ? allied.name : (visiting ? visiting.name : rawName));
   state.activeDossierName = displayName;
@@ -13385,7 +13444,7 @@ function openFacultyDossier(rawName, fallbackEmail = "", fallbackDept = "") {
 
   const advisingBatches = state.advisors.filter(a => isSamePerson(a.advisor, displayName));
   // Pull all taught subjects & schedule slots directly from All Time Table tab
-  const attEntries = (state.allTimetable || []).filter(t => isSamePerson(t.instructor, displayName));
+  const attEntries = getFacultyTimetableEntries(displayName);
 
   // Helper to match course code from Domain Incharges if available
   const findCourseCode = (subjTitle) => {
@@ -14351,10 +14410,15 @@ function renderFaculty() {
 
 // ---- TAB 3: ALLIED & VISITING FACULTY (FA26 AUDITED ROSTER) ----
 let alliedStatusFilter = "all";
+let alliedCategoryFilter = "all";
 let alliedViewMode = "cards";
 
 function setAlliedStatusFilter(mode) {
   alliedStatusFilter = mode;
+  renderAllied();
+}
+function setAlliedCategoryFilter(mode) {
+  alliedCategoryFilter = mode;
   renderAllied();
 }
 function setAlliedView(mode) {
@@ -14387,10 +14451,10 @@ function getAlliedAuditRoster() {
   (state.allTimetable || []).forEach(t => {
     const name = String(t.instructor || "").trim();
     if (!name || state.faculty.some(f => isSamePerson(f.name, name))) return;
-    if (!roster.some(x => isSamePerson(x.name, name))) add({ name }, "Allied / Visiting (from timetable)", "Department not listed");
+    if (!roster.some(x => isSamePerson(x.name, name))) add({ name }, "Other", "Department not listed");
   });
   return roster.map(person => {
-    const entries = (state.allTimetable || []).filter(t => isSamePerson(t.instructor, person.name));
+    const entries = getFacultyTimetableEntries(person.name);
     return { ...person, entries, taughtCount: entries.length, teaching: entries.length > 0 };
   }).sort((a,b) => a.name.localeCompare(b.name));
 }
@@ -14409,12 +14473,17 @@ function renderAllied() {
   const q = (document.getElementById("alliedSearch")?.value || "").trim().toLowerCase();
   const filtered = roster.filter(x => {
     const statusOk = alliedStatusFilter === "all" || (alliedStatusFilter === "teaching" ? x.teaching : !x.teaching);
+    const categoryOk = alliedCategoryFilter === "all" || (alliedCategoryFilter === "Other" ? x.category === "Other" : x.category === alliedCategoryFilter);
     const text = `${x.name} ${x.dept} ${x.category}`.toLowerCase();
-    return statusOk && (!q || text.includes(q));
+    return statusOk && categoryOk && (!q || text.includes(q));
   });
   ["all","teaching","not"].forEach(mode => {
     const el = document.getElementById(`alliedFilter${mode === "all" ? "All" : mode === "teaching" ? "Teaching" : "Not"}`);
     if (el) el.className = `px-3.5 py-2 rounded-xl text-xs font-${alliedStatusFilter === mode ? "bold bg-blue-600 text-white" : "semibold bg-slate-100 text-slate-700"}`;
+  });
+  [["all","alliedCategoryAll"],["Allied","alliedCategoryAllied"],["Visiting Faculty","alliedCategoryVisiting"],["Other","alliedCategoryOther"]].forEach(([mode,id]) => {
+    const el=document.getElementById(id);
+    if(el) el.className=`px-3.5 py-2 rounded-xl text-xs font-${alliedCategoryFilter===mode?"bold bg-indigo-600 text-white":"semibold bg-slate-100 text-slate-700"}`;
   });
   document.getElementById("alliedViewCards").className = `px-3 py-2 text-xs font-${alliedViewMode === "cards" ? "bold bg-blue-600 text-white" : "semibold bg-white text-slate-600"}`;
   document.getElementById("alliedViewTable").className = `px-3 py-2 text-xs font-${alliedViewMode === "table" ? "bold bg-blue-600 text-white" : "semibold bg-white text-slate-600"}`;
@@ -14491,6 +14560,38 @@ function renderAllied() {
   const badge = document.getElementById("badgeAllied");
   if (badge) badge.textContent = roster.length;
   lucide.createIcons();
+}
+
+// ---- HYBRID SUBJECT ASSIGNMENTS ----
+function getHybridAssignments() {
+  return (state.allTimetable || []).filter(t => /\bhybrid\b/i.test(String(t.subject || ""))).map(t => {
+    const courseMatch = String(t.subject || "").match(/^([A-Z]{2,5}\d{2,4})\s*[-:–]?\s*/i);
+    return { course: courseMatch ? courseMatch[1].toUpperCase() : "—", subject: String(t.subject || "").replace(/\s*[-–]?\s*Hybrid\b/i, "").replace(/\s*\(\s*\d+(?:\.\d+)?\s*hr\s*\)/i, "").trim(), instructor: String(t.instructor || "Unassigned").trim(), session: String(t.session || "—").trim(), day: String(t.day || "—"), time: String(t.time || "—"), room: String(t.room || "—") };
+  }).sort((a,b)=>a.subject.localeCompare(b.subject)||a.session.localeCompare(b.session)||a.instructor.localeCompare(b.instructor));
+}
+function renderHybridAssignments() {
+  const rows=getHybridAssignments();
+  const uniqueSubjects=new Set(rows.map(x=>x.subject.toLowerCase()).filter(Boolean));
+  const uniqueInstructors=new Set(rows.map(x=>x.instructor).filter(x=>x && x!=="Unassigned"));
+  const stats=[ ["Hybrid Assignments",rows.length,"layers"],["Unique Subjects",uniqueSubjects.size,"book-open"],["Assigned Instructors",uniqueInstructors.size,"users"] ];
+  const statsEl=document.getElementById("hybridStats");
+  if(statsEl) statsEl.innerHTML=stats.map(([label,value,icon])=>`<div class="rounded-2xl border border-white/10 bg-white/[.07] p-3.5"><div class="flex items-center gap-2 text-[10px] font-semibold text-slate-300"><i data-lucide="${icon}" class="w-3.5 h-3.5 text-cyan-300"></i>${label}</div><div class="mt-1.5 text-2xl font-black text-white">${value}</div></div>`).join("");
+  const instructorSel=document.getElementById("hybridInstructorFilter");
+  if(instructorSel){const current=instructorSel.value||"ALL";const names=[...uniqueInstructors].sort();instructorSel.innerHTML='<option value="ALL">All Instructors</option>'+names.map(n=>`<option value="${escAttr(n)}">${escHtml(n)}</option>`).join("");instructorSel.value=names.includes(current)?current:"ALL";}
+  const q=(document.getElementById("hybridSearch")?.value||"").toLowerCase().trim();
+  const prog=document.getElementById("hybridProgramFilter")?.value||"ALL";
+  const inst=document.getElementById("hybridInstructorFilter")?.value||"ALL";
+  const filtered=rows.filter(x=>(!q||`${x.course} ${x.subject} ${x.instructor} ${x.session} ${x.day} ${x.room}`.toLowerCase().includes(q))&&(prog==="ALL"||new RegExp(`\\b${prog}\\b`,"i").test(x.session))&&(inst==="ALL"||x.instructor===inst));
+  const body=document.getElementById("hybridAssignmentsBody");
+  if(body) body.innerHTML=filtered.map(x=>`<tr class="hover:bg-cyan-50/40"><td class="p-3 font-bold text-slate-700">${escHtml(x.course)}</td><td class="p-3 font-semibold text-slate-900">${escHtml(x.subject)}</td><td class="p-3 font-bold text-cyan-800">${escHtml(x.instructor)}</td><td class="p-3">${escHtml(x.session)}</td><td class="p-3">${escHtml(x.day)}</td><td class="p-3 whitespace-nowrap">${escHtml(x.time)}</td><td class="p-3">${escHtml(x.room)}</td></tr>`).join("")||`<tr><td colspan="7" class="p-8 text-center text-slate-500">No hybrid assignments match the selected filters.</td></tr>`;
+  const note=document.getElementById("hybridAssignmentNote"); if(note) note.textContent=`Showing ${filtered.length} of ${rows.length} hybrid timetable assignments. Instructor and section details are taken directly from All Time Table.`;
+  const badge=document.getElementById("badgeHybrid");if(badge)badge.textContent=rows.length;
+  if(typeof lucide!=="undefined")lucide.createIcons();
+}
+function exportHybridAssignmentsCsv(){
+  const rows=getHybridAssignments(); const headers=["Course","Hybrid Subject","Assigned Instructor","Session / Section","Day","Time","Room"];
+  const csv=[headers,...rows.map(x=>[x.course,x.subject,x.instructor,x.session,x.day,x.time,x.room])].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Hybrid_Subject_Assignments_FA26.csv";a.click();URL.revokeObjectURL(url);
 }
 
 // ---- TAB 4: BATCH ADVISORS ----
@@ -15743,6 +15844,7 @@ const TAB_TITLES = {
   overview: "Executive Overview",
   faculty: "CS Faculty Directory",
   allied: "Allied & Visiting Faculty",
+  hybrid: "Hybrid Subject Assignments",
   advisors: "Batch Advisors (CS & SE)",
   courses: "Courses & Domain Incharges",
   calendar: "Fall 2026 Academic Calendar",
@@ -15761,6 +15863,7 @@ const TAB_TITLES = {
 function switchTab(tabName) {
   if (!document.getElementById(`tab-${tabName}`)) return;
   if (tabName === "attendance") loadAttendanceModule();
+  if (tabName === "hybrid") renderHybridAssignments();
   const currentAdmin = typeof activeSupabaseAdmin !== "undefined" ? activeSupabaseAdmin : null;
   if (currentAdmin?.role === "sub_admin" && tabName !== "adminnotices" && tabName !== "adminchat" && tabName !== "overview" && !hasAdminModulePermission(tabName, "view")) {
     showToast("You do not have View permission for this module.");
@@ -20266,7 +20369,12 @@ window.downloadFacultyDossiers = function(kind) {
       people = alliedRoster.filter(a=>a.teaching && a.category !== "Visiting Faculty").map(a=>({type:"Allied Faculty", raw:a}));
       title="Teaching Allied Faculty — One-Page Dossiers";
     } else if (kind === "visiting") {
-      people = (state.visiting || []).map(f=>({type:"Visiting Faculty", raw:f})); title="Visiting Faculty — One-Page Dossiers";
+      const seen = new Set();
+      const addVisiting = raw => { const name=String(raw?.name||raw?.rawName||"").trim(); const key=name.toLowerCase().replace(/[^a-z0-9]/g,""); if(name&&!seen.has(key)){seen.add(key);people.push({type:"Visiting Faculty",raw});} };
+      (state.visiting||[]).forEach(addVisiting);
+      alliedRoster.filter(a=>a.category === "Visiting Faculty").forEach(addVisiting);
+      people.sort((a,b)=>String(a.raw.name||a.raw.rawName||"").localeCompare(String(b.raw.name||b.raw.rawName||"")));
+      title=`Visiting Faculty — ${people.length} One-Page Dossiers`;
     } else if (kind === "all") {
       const seen = new Set();
       const add=(raw,type)=>{const name=String(raw?.name||raw?.rawName||"").trim();const key=name.toLowerCase().replace(/[^a-z0-9]/g,"");if(name&&!seen.has(key)){seen.add(key);people.push({type,raw});}};
@@ -20282,7 +20390,7 @@ window.downloadFacultyDossiers = function(kind) {
       const isCore=core.some(x=>same(x.name,name));
       const isVisiting=(state.visiting||[]).some(x=>same(x.name,name));
       const allied=(state.allied||[]).find(x=>same(x.name,name)||same(x.rawName,name));
-      const timetable=(state.allTimetable||[]).filter(t=>same(t.instructor,name));
+      const timetable=typeof getFacultyTimetableEntries === "function" ? getFacultyTimetableEntries(name) : (state.allTimetable||[]).filter(t=>same(t.instructor,name));
       const designation=f.designation || (isCore?"Faculty Member":isVisiting?"Visiting Faculty":`Allied Faculty${f.dept?` — ${f.dept}`:""}`);
       const dept=f.dept || f.program || f.department || (isCore?"Department of Computer Science":"—");
       const degree=f.degree || f.qualification || "—";
