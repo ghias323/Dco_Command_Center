@@ -61,7 +61,7 @@ function loadFrame(which) {
     publicFrame.srcdoc = decodeHtml(PORTAL_B64); publicLoaded = true;
   }
   if (which === "admin" && !adminLoaded) {
-    adminFrame.srcdoc = decodeHtml(DASHBOARD_B64); adminLoaded = true;
+    adminFrame.srcdoc = decodeHtml(DASHBOARD_B64); adminLoaded = true; 
   }
 }
 function showView(which) {
